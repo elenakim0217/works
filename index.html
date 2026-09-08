@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="김채린 시각디자인 포트폴리오">
+  <title>Chaerin Kim — Portfolio</title>
+
+  <style>
+    :root {
+      --left: 50%;
+      --ink: #111;
+      --line: #b9b9b9;
+      --paper: #fff;
+      --muted: #777;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, "Helvetica Neue", "Noto Sans KR", sans-serif;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .spread {
+      display: grid;
+      grid-template-columns: var(--left) 1fr;
+      min-height: 100dvh;
+    }
+
+    .page {
+      min-width: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      scrollbar-color: #bbb transparent;
+      scrollbar-width: thin;
+    }
+
+    .left {
+      position: relative;
+      padding: 46px 44px 90px 54px;
+    }
+
+    .right {
+      padding: 0 0 48px;
+      background: #fff;
+    }
+
+    .spine {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      bottom: 0;
+      left: var(--left);
+      width: 13px;
+      transform: translateX(-50%);
+      cursor: col-resize;
+      touch-action: none;
+    }
+
+    .spine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 6px;
+      width: 1px;
+      background: var(--line);
+      transition: width 0.15s, background 0.15s;
+    }
+
+    .spine:hover::after,
+    .spine.dragging::after {
+      width: 2px;
+      background: #111;
+    }
+
+    .spine-hint {
+      position: fixed;
+      z-index: 21;
+      top: 50%;
+      left: var(--left);
+      display: grid;
+      width: 27px;
+      height: 42px;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 1px solid #aaa;
+      border-radius: 20px;
+      background: #fff;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .spine-hint::before {
+      content: "↔";
+      font-size: 14px;
+    }
+
+    .brand {
+      display: block;
+      margin: 0 0 10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .brand:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .about {
+      display: none;
+      max-width: 560px;
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .about.open {
+      display: block;
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      margin-bottom: 20px;
+      font-size: 18px;
+      line-height: 1.32;
+    }
+
+    .meta button {
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .meta button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .contact-info {
+      display: none;
+      margin: 4px 0 17px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .contact-info.open {
+      display: block;
+    }
+
+    .contact-info a {
+      display: block;
+      width: max-content;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .contact-info a:hover {
+      text-decoration: underline;
+    }
+
+    .work-label {
+      display: none;
+    }
+
+    .index {
+      max-width: 680px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .index button {
+      display: block;
+      width: 100%;
+      padding: 4px 0;
+      border: 0;
+      background: none;
+      font-size: clamp(15px, 1.1vw, 18px);
+      font-style: italic;
+      line-height: 1.31;
+      letter-spacing: -0.02em;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .index button:hover,
+    .index button.active {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .index .lead,
+    .index .title {
+      color: inherit;
+      font-weight: 400;
+    }
+
+    .project-head {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .gallery {
+      display: grid;
+      gap: 0px;
+    }
+
+    .figure {
+      display: grid;
+      justify-items: center;
+      gap: 0px;
+      margin: 0;
+    }
+
+    .art {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 100vh;
+      object-fit: contain;
+      background: #ededed;
+    }
+
+    .placeholder {
+      display: grid;
+      min-height: 220px;
+      max-height: 100vh;
+      place-items: center;
+      border: 0;
+      background: #ededed;
+      color: #888;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .landscape {
+      aspect-ratio: 16 / 10;
+    }
+
+    .portrait {
+      width: min(70%, 520px);
+      aspect-ratio: 3 / 4;
+    }
+
+    .wide {
+      aspect-ratio: 2 / 1;
+    }
+
+    .square {
+      width: min(78%, 620px);
+      aspect-ratio: 1 / 1;
+    }
+
+    figcaption {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      :root {
+        --left: 100%;
+      }
+
+      .spread {
+        display: block;
+      }
+
+      .left {
+        min-height: 100dvh;
+        height: auto;
+        padding: 28px 22px 74px;
+      }
+
+      .right {
+        min-height: 100dvh;
+        height: auto;
+        padding: 0 0 60px;
+        border-top: 1px solid var(--line);
+      }
+
+      .spine,
+      .spine-hint {
+        display: none;
+      }
+
+      .index button {
+        font-size: 16px;
+      }
+
+      .portrait,
+      .square {
+        width: 100%;
+      }
+
+      .contact-footer {
+        right: 22px;
+        bottom: 28px;
+        left: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+      }
+    }
+
+        .contact-footer {
+      position: absolute;
+      right: 44px;
+      bottom: 34px;
+      left: 54px;
+      font-size: 18px;
+      line-height: 1.32;
+    }
+
+    .contact-footer > button {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .contact-footer > button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .contact-footer .contact-info {
+      margin: 6px 0 0;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="spread">
+    <section class="page left" aria-label="작품 인덱스">
+      <button
+        class="brand"
+        id="aboutButton"
+        type="button"
+        aria-expanded="false"
+      >
+        Chaerin Kim
+      </button>
+
+      <div class="about" id="aboutPanel">
+        채책은 김채린 외 2인 이상 함께하며 다양한 활동이 펼쳐지는
+        자유로운 소통의 공간이자 모임입니다. 서울 및 경기도 중심으로
+        미학 판단에서 영감을 얻어 실험적인 그래픽을 작업합니다.
+      </div>
+
+      <nav class="meta">
+  <button type="button">Works</button>
+</nav>
+
+<div class="contact-footer">
+  <button
+    id="contactButton"
+    type="button"
+    aria-expanded="false"
+  >
+    Contact
+  </button>
+
+  <div class="contact-info" id="contactPanel">
+    <a href="mailto:chaerinrla@gmail.com">
+      chaerinrla@gmail.com
+    </a>
+
+    <a
+      href="https://instagram.com/chaerinrla"
+      target="_blank"
+      rel="noreferrer"
+    >
+      @chaerinrla
+    </a>
+  </div>
+</div>
+
+      <p class="work-label" id="work">Selected Work</p>
+      <ol class="index" id="index"></ol>
+    </section>
+
+    <section
+      class="page right"
+      id="detail"
+      aria-live="polite"
+      aria-label="선택한 작품 이미지"
+    >
+      <header class="project-head">
+        <h1 id="projectTitle"></h1>
+        <span class="counter" id="counter"></span>
+      </header>
+
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <div
+    class="spine"
+    id="spine"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label="좌우 화면 너비 조절"
+    tabindex="0"
+  ></div>
+
+  <div
+    class="spine-hint"
+    id="hint"
+    aria-hidden="true"
+  ></div>
+
+  <script>
+    /*
+      ==========================================================
+      작품 관리 방법
+      ==========================================================
+
+      title
+      작품 제목
+
+      lead
+      작품 제목 앞에 표시할 설명
+
+      thumbnail
+      대표 이미지 파일명
+
+      processPrefix
+      과정 이미지 파일명 앞부분
+
+      processCount
+      불러올 과정 이미지 개수
+
+      thumbnailCaption
+      대표 이미지 아래 캡션
+
+      processCaptions
+      과정 이미지별 캡션
+
+      enabled
+      true  = 작품 목록에 표시
+      false = 작품 목록에서 숨김
+
+
+      예시:
+
+      {
+        lead: '',
+        title: '새로운 작품',
+        thumbnail: '19.png',
+        processPrefix: '19_',
+        processCount: 20,
+        thumbnailCaption: '완성 작품',
+        processCaptions: {
+          1: '첫 번째 스케치',
+          2: '그래픽 테스트',
+          5: '최종 인쇄 테스트'
+        },
+        enabled: true
+      }
+
+      위와 같이 설정하면:
+
+      19.png
+      19_1.png
+      19_2.png
+      ...
+      19_20.png
+
+      파일을 자동으로 불러옵니다.
+    */
+
+    const works = [
+  {
+    lead: '문장의 점토화',
+    title: '‘문장의 점토화’ Clayct (2026)',
+    thumbnail: '1.png',
+    processPrefix: '1_',
+    processExtension: 'png',
+    processCount: 12,
+    enabled: true
+  },
+
+  {
+    lead: '광장시장',
+    title: '+조각 더하기+ (2024)',
+    thumbnail: '2.png',
+    processPrefix: '2_',
+    processExtension: 'jpg',
+    processCount: 17,
+    enabled: true
+  },
+
+  {
+    lead: '청년과 로컬을 연결하다',
+    title: '(주)로컬로 브랜딩 (2022)',
+    thumbnail: '3.png',
+    processPrefix: '3_',
+    processExtension: 'jpg',
+    processCount: 17,
+    enabled: true
+  },
+
+  {
+    lead: '다매체타이포그래피',
+    title: 'Typo(!) Radio (2025)',
+    thumbnail: '4.png',
+    processPrefix: '4_',
+    processExtension: 'jpg',
+    processCount: 19,
+    enabled: true
+  },
+
+  {
+    lead: '',
+    title: 'Moon Jars New POV (2025)',
+    thumbnail: '5.png',
+    processPrefix: '5_',
+    processExtension: 'png',
+    processCount: 12,
+    enabled: true
+  },
+
+  {
+    lead: '',
+    title: '복합 판화 (2026)',
+    thumbnail: '6.png',
+    processPrefix: '6_',
+    processExtension: 'png',
+    processCount: 8,
+    enabled: true
+  },
+
+  {
+    lead: '',
+    title: '채책 ‘색깔들이 쌓여 포스터가 만들어질 때까지 (2026’',
+    thumbnail: '7.png',
+    processPrefix: '7_',
+    processExtension: 'png',
+    processCount: 50,
+    enabled: true
+  },
+
+      {
+        lead: '',
+        title: 'Navisis Patterns Flag (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '금속 활자 포스터 (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '생각하는 사람 꼴라쥬 (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '정물화 래스터 (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '걸리버 여행기 실험 (2025)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: 'How to Work Better? (2025)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '오래된 나이테 속 세월의 흔적 레터링 (2025)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: 'Are We A Circle? (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '피자 과정책 (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '이미지 교집합 (2024)',
+        thumbnail: '',
+        processPrefix: '',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: true
+      },
+
+      {
+        lead: '',
+        title: '작품 19 제목 입력',
+        thumbnail: '19.png',
+        processPrefix: '19_',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: false
+      },
+
+      {
+        lead: '',
+        title: '작품 20 제목 입력',
+        thumbnail: '20.png',
+        processPrefix: '20_',
+        processCount: 0,
+        thumbnailCaption: '',
+        processCaptions: {},
+        enabled: false
+      }
+    ].filter((work) => work.enabled);
+
+    const ratios = [
+      'landscape',
+      'wide',
+      'portrait',
+      'square'
+    ];
+
+    const index = document.querySelector('#index');
+    const gallery = document.querySelector('#gallery');
+    const detail = document.querySelector('#detail');
+    const projectTitle = document.querySelector('#projectTitle');
+    const counter = document.querySelector('#counter');
+
+    works.forEach((work, indexNumber) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.dataset.index = indexNumber;
+
+      button.innerHTML =
+        (work.lead
+          ? `<span class="lead">${work.lead} </span>`
+          : '') +
+        `<span class="title">${work.title}</span>`;
+
+      button.addEventListener('click', () => {
+        showWork(indexNumber);
+      });
+
+      item.append(button);
+      index.append(item);
+    });
+
+    function createImageFigure(work, file, imageNumber) {
+      const figure = document.createElement('figure');
+      const image = document.createElement('img');
+      const caption = document.createElement('figcaption');
+
+      figure.className = 'figure';
+      image.className = 'art';
+      image.src = file;
+      image.decoding = 'async';
+      image.loading = imageNumber < 2 ? 'eager' : 'lazy';
+
+      if (imageNumber === 0) {
+        image.alt = `${work.title} 대표 이미지`;
+        caption.textContent =
+          work.thumbnailCaption || 'Thumbnail';
+      } else {
+        image.alt =
+          `${work.title} 과정 이미지 ${imageNumber}`;
+
+        caption.textContent =
+          work.processCaptions?.[imageNumber] ||
+          `Process ${String(imageNumber).padStart(2, '0')}`;
+      }
+
+      image.addEventListener('error', () => {
+        figure.remove();
+      });
+
+      figure.append(image, caption);
+      gallery.append(figure);
+    }
+
+    function createPlaceholder(indexNumber) {
+      const labels = [
+        '대표 이미지 · Thumbnail',
+        '과정 이미지 · Process 01',
+        '과정 이미지 · Process 02'
+      ];
+
+      labels.forEach((label, placeholderNumber) => {
+        const figure = document.createElement('figure');
+        const placeholder = document.createElement('div');
+        const caption = document.createElement('figcaption');
+
+        figure.className = 'figure';
+
+        placeholder.className =
+          `art placeholder ${
+            ratios[
+              (indexNumber + placeholderNumber) %
+              ratios.length
+            ]
+          }`;
+
+        placeholder.textContent =
+          'Image will be placed here';
+
+        caption.textContent = label;
+
+        figure.append(placeholder, caption);
+        gallery.append(figure);
+      });
+    }
+
+    function showWork(indexNumber) {
+      const work = works[indexNumber];
+
+      document
+        .querySelectorAll('.index button')
+        .forEach((button, buttonNumber) => {
+          const isActive =
+            buttonNumber === indexNumber;
+
+          button.classList.toggle(
+            'active',
+            isActive
+          );
+
+          button.setAttribute(
+            'aria-current',
+            isActive ? 'true' : 'false'
+          );
+        });
+
+      projectTitle.textContent = work.title;
+
+      counter.textContent =
+        `${String(indexNumber + 1).padStart(2, '0')} / ` +
+        String(works.length).padStart(2, '0');
+
+      gallery.innerHTML = '';
+
+      if (work.thumbnail) {
+        createImageFigure(
+          work,
+          work.thumbnail,
+          0
+        );
+
+        for (
+          let imageNumber = 1;
+          imageNumber <= work.processCount;
+          imageNumber += 1
+        ) {
+          createImageFigure(
+            work,
+            `${work.processPrefix}${imageNumber}.${work.processExtension || 'png'}`,
+            imageNumber
+          );
+        }
+      } else {
+        createPlaceholder(indexNumber);
+      }
+
+      detail.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+
+    showWork(0);
+
+    function togglePanel(button, panel) {
+      const isOpen =
+        panel.classList.toggle('open');
+
+      button.setAttribute(
+        'aria-expanded',
+        String(isOpen)
+      );
+    }
+
+    const aboutButton =
+      document.querySelector('#aboutButton');
+
+    const aboutPanel =
+      document.querySelector('#aboutPanel');
+
+    const contactButton =
+      document.querySelector('#contactButton');
+
+    const contactPanel =
+      document.querySelector('#contactPanel');
+
+    aboutButton.addEventListener('click', () => {
+      togglePanel(aboutButton, aboutPanel);
+    });
+
+    contactButton.addEventListener('click', () => {
+      togglePanel(contactButton, contactPanel);
+    });
+
+    const root = document.documentElement;
+    const spine = document.querySelector('#spine');
+    const hint = document.querySelector('#hint');
+
+    let dragging = false;
+
+    function setSplit(pointerPosition) {
+      const minimum =
+        Math.max(270, window.innerWidth * 0.22);
+
+      const maximum =
+        Math.min(
+          window.innerWidth - 270,
+          window.innerWidth * 0.78
+        );
+
+      const position =
+        Math.min(
+          maximum,
+          Math.max(minimum, pointerPosition)
+        );
+
+      root.style.setProperty(
+        '--left',
+        `${position}px`
+      );
+    }
+
+    spine.addEventListener(
+      'pointerdown',
+      (event) => {
+        dragging = true;
+        spine.classList.add('dragging');
+        spine.setPointerCapture(event.pointerId);
+        hint.style.opacity = '0';
+      }
+    );
+
+    spine.addEventListener(
+      'pointermove',
+      (event) => {
+        if (dragging) {
+          setSplit(event.clientX);
+        }
+      }
+    );
+
+    spine.addEventListener(
+      'pointerup',
+      () => {
+        dragging = false;
+        spine.classList.remove('dragging');
+      }
+    );
+
+    spine.addEventListener(
+      'pointercancel',
+      () => {
+        dragging = false;
+        spine.classList.remove('dragging');
+      }
+    );
+
+    spine.addEventListener(
+      'keydown',
+      (event) => {
+        const currentPosition =
+          parseFloat(
+            getComputedStyle(root)
+              .getPropertyValue('--left')
+          ) || window.innerWidth / 2;
+
+        if (event.key === 'ArrowLeft') {
+          setSplit(currentPosition - 20);
+          event.preventDefault();
+        }
+
+        if (event.key === 'ArrowRight') {
+          setSplit(currentPosition + 20);
+          event.preventDefault();
+        }
+      }
+    );
+
+    setTimeout(() => {
+      hint.style.opacity = '0';
+    }, 2800);
+  </script>
+</body>
+</html>
