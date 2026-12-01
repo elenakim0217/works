@@ -1,0 +1,478 @@
+/* 전체 크기와 서체는 이곳에서 조절합니다. */
+:root {
+  --yellow: #ffdf00;
+  --white: #ffffff;
+  --black: #000000;
+  --placeholder: #cecece;
+  --font-size: 16px; /* piim 로고를 제외한 모든 텍스트의 기준 크기 */
+  --piim-wordmark-size: clamp(1rem, 12vw, 18rem); /* 큰 piim 글자 */
+  --hyper-panel-height: 85svh; /* hyper 펼침 창의 최대 높이 */
+  --stripe-height: 1.875rem;
+  --header-height: 2.5rem;
+  --current-header-height: var(--header-height);
+  --footer-height: 2.25rem;
+  --side-padding: 1.25rem;
+  --font-han: "ChaeChaek Han", "Onul한체", "Onul Han", "한체",
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-family: "ChaeChaek Han Latin", var(--font-han);
+  --font-latin: var(--font-family);
+  --font-wordmark: "DM Sans", "Helvetica Neue", Arial, sans-serif; /* piim 그래픽의 기존 서체 */
+}
+
+/*
+  같은 한체 원본을 한글용과 영문 보정용으로 나눠 사용합니다.
+  우선 설치된 한체를 찾고, 없으면 img/han.woff2를 사용합니다.
+  웹폰트 파일 이름이 다르면 아래 두 src의 경로를 함께 바꿔 주세요.
+*/
+@font-face {
+  font-family: "ChaeChaek Han";
+  src: local("Onul한체-Medium"), local("OnulHan-Medium"),
+    local("Onul Han Medium"), local("Onul한체"), local("Onul Han"), local("한체"),
+    url("./img/han.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/*
+  영문·숫자·서양 문장부호만 시각적으로 조금 줄입니다.
+  94% = 기준 16px에서 약 15.04px에 해당하는 글리프 크기입니다.
+  덜 줄이려면 96%, 더 줄이려면 92%처럼 이 숫자만 바꾸세요.
+  size-adjust에는 CSS 변수를 넣지 말고 백분율을 직접 입력합니다.
+*/
+@font-face {
+  font-family: "ChaeChaek Han Latin";
+  src: local("Onul한체-Medium"), local("OnulHan-Medium"),
+    local("Onul Han Medium"), local("Onul한체"), local("Onul Han"), local("한체"),
+    url("./img/han.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 94%;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  color-scheme: light;
+  scroll-padding-top: var(--current-header-height);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: var(--footer-height);
+  color: var(--black);
+  background: var(--white);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+h1, h2, p { margin: 0; font: inherit; }
+a { color: inherit; text-underline-offset: 0.2em; }
+[hidden] { display: none !important; }
+button:focus-visible, summary:focus-visible, a:focus-visible,
+.work-scroll:focus-visible, .gallery-list:focus-visible, .gallery-detail:focus-visible {
+  outline: 1px dashed var(--black);
+  outline-offset: -4px;
+}
+main { outline: none; }
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: var(--side-padding);
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background: var(--white);
+  transform: translateY(-110%);
+}
+.skip-link:focus { transform: translateY(0); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 왼쪽 이름 / 가운데 문구 / 오른쪽 페이지 */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--yellow);
+}
+.header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--header-height);
+  padding-inline: var(--side-padding);
+}
+.brand {
+  justify-self: start;
+  min-height: var(--header-height);
+  white-space: nowrap;
+}
+.header-quote {
+  padding-block: 0.25rem;
+  font-size: var(--font-size);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.view-switch {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 0.25rem;
+  font-family: var(--font-latin);
+  white-space: nowrap;
+}
+.view-switch button { min-height: var(--header-height); }
+.view-switch > span, .view-button { opacity: 0.35; }
+.view-button[aria-pressed="true"] { opacity: 1; }
+body[data-about-open="true"] .view-button { opacity: 0.35; }
+body[data-view="piim"] .site-header { background: var(--white); }
+body[data-about-open="true"] .site-header { background: var(--yellow); }
+
+/* 소개 창은 현재 페이지 위에 겹쳐서 열립니다. */
+.about-panel {
+  position: fixed;
+  top: var(--current-header-height);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: min(68svh, 35rem);
+  max-height: calc(100dvh - var(--current-header-height));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 1.25rem var(--side-padding) 3rem;
+  background: var(--yellow);
+  text-align: left;
+  animation: reveal-about 220ms ease-out;
+}
+.about-copy { display: grid; gap: 0.5rem; }
+.contact { display: grid; gap: 0.5rem; margin-top: 4.5rem; }
+.contact h2 { margin-bottom: 0.5rem; }
+.phone-link { text-decoration: none; }
+@keyframes reveal-about {
+  from { opacity: 0; transform: translateY(-0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* hyper: 흰색과 노란색 칸이 계속 이어집니다. */
+body[data-view="hyper"] { overflow-anchor: none; }
+.hyper-view::before {
+  content: "";
+  display: block;
+  height: calc(var(--stripe-height) * 2);
+  background: linear-gradient(to bottom, var(--white) 50%, var(--yellow) 50%);
+}
+.hyper-cycle { margin: 0; }
+.work { margin: 0; background: var(--white); overflow-anchor: none; }
+.work--text::after {
+  content: "";
+  display: block;
+  height: var(--stripe-height);
+  background: var(--yellow);
+}
+.work-trigger {
+  display: grid;
+  place-items: center;
+  min-height: var(--stripe-height);
+  padding: 0.125rem var(--side-padding);
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.work-trigger::-webkit-details-marker { display: none; }
+.work-trigger::marker { content: ""; }
+.work-excerpt { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }
+#hyper-sentinel { height: 1px; }
+.work-scroll {
+  min-height: 15rem;
+  max-height: var(--hyper-panel-height);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: var(--black) var(--white);
+}
+.work-scroll.is-dragging { cursor: grabbing; user-select: none; }
+.work-content {
+  display: grid;
+  gap: 2rem;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 3rem var(--side-padding) 4rem;
+  overflow-wrap: anywhere;
+}
+.work-description { white-space: pre-line; word-break: keep-all; }
+
+/* linear: 구분선 없이, 선택한 이미지만 노란색으로 둘러쌉니다. */
+body[data-view="linear"], body[data-view="piim"] {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.gallery-view, .piim-view {
+  height: calc(100vh - var(--current-header-height) - var(--footer-height));
+  height: calc(100dvh - var(--current-header-height) - var(--footer-height));
+}
+.gallery-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.gallery-list, .gallery-detail {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.gallery-list::-webkit-scrollbar, .gallery-detail::-webkit-scrollbar { display: none; }
+.gallery-thumb { display: block; position: relative; width: 100%; }
+.gallery-thumb[aria-pressed="true"] {
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+  z-index: 1;
+}
+.gallery-information { padding: 1.5rem var(--side-padding) 3rem; overflow-wrap: anywhere; }
+.gallery-caption { margin-bottom: 2rem; text-align: center; word-break: keep-all; }
+.gallery-copy-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  text-align: left;
+}
+.gallery-description, .gallery-metadata { white-space: pre-line; word-break: keep-all; }
+.image-frame { width: 100%; }
+.image-frame img { display: block; width: 100%; height: auto; }
+.image-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  aspect-ratio: 3 / 2;
+  padding: 1rem;
+  background: var(--placeholder);
+}
+
+/* piim: 가운데 글자와 화면 안에서 되돌아오는 점. */
+.piim-stage {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --dot-size: 1.5rem;
+}
+.piim-wordmark {
+  color: #231f20;
+  font-family: var(--font-wordmark); /* piim 그래픽의 기존 서체와 크기를 유지합니다. */
+  font-size: var(--piim-wordmark-size) !important;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+.piim-dot {
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  place-items: center;
+  width: max(44px, calc(var(--dot-size) + 16px));
+  height: max(44px, calc(var(--dot-size) + 16px));
+  border-radius: 50%;
+  touch-action: manipulation;
+  will-change: transform;
+}
+.piim-dot::before {
+  content: "";
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 50%;
+  background: #231f20;
+}
+
+.site-footer {
+  display: grid;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  place-items: center;
+  min-height: var(--footer-height);
+  padding: 0.25rem var(--side-padding);
+  background: var(--white);
+}
+
+@media (max-width: 700px) {
+  :root { --side-padding: 1rem; }
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.75rem; }
+  .view-switch { grid-column: 2; grid-row: 1; }
+  .header-quote { grid-column: 1 / -1; padding-block: 0 0.5rem; }
+  .gallery-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 32%) minmax(0, 1fr); }
+  .about-panel { height: min(72svh, 35rem); }
+  .contact { margin-top: 3rem; }
+  .work-content { gap: 1.5rem; padding-block: 2rem 3rem; }
+  .gallery-copy-columns { gap: 1rem; }
+}
+@media (max-width: 420px) {
+  .gallery-copy-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-panel { animation: none; }
+}
+
+/* 크기 통일: 큰 piim 로고와 그 안의 글자는 제외합니다. */
+body,
+body :not(.piim-wordmark, .piim-wordmark *) {
+  font-size: var(--font-size) !important;
+}
+
+/* 로고 안에 span 등을 추가해도 큰 크기를 그대로 이어받습니다. */
+.piim-wordmark * {
+  font-size: inherit !important;
+}
+
+/* 작품 이미지는 각 그리드 너비를 끝까지 채우고 원본 비율을 유지합니다. */
+.image-frame,
+.image-frame img {
+  width: 100%;
+  max-width: none;
+}
+.image-frame img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+/* PNG의 투명한 부분 뒤에는 항상 검은 배경을 둡니다. */
+.image-frame--png,
+.image-frame--png img {
+  background-color: #000000;
+}
+.work-scroll > .image-frame,
+.gallery-detail > .image-frame {
+  margin: 0;
+  padding: 0;
+}
+.video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+.video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-link { display: inline-block; overflow-wrap: anywhere; }
+
+/* hyper 펼침 창: 왼쪽 썸네일 1 : 오른쪽 글 2 */
+.hyper-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  width: 100%;
+}
+.hyper-thumbnail {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+}
+.hyper-copy {
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  padding-bottom: 3rem;
+  text-align: left;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.hyper-existing-copy {
+  display: grid;
+  gap: 1.25rem;
+}
+.hyper-copy p {
+  white-space: pre-line;
+}
+.hyper-essay {
+  margin-top: 2rem;
+}
+/* linear의 헤더와 푸터: 검은 배경, 흰 글씨 */
+body[data-view="linear"] .site-header,
+body[data-view="linear"] .site-footer {
+  background-color: var(--black);
+  color: var(--white);
+}
+/* ChaeChaek 소개 창을 열면 헤더만 노란 배경으로 전환합니다. */
+body[data-view="linear"][data-about-open="true"] .site-header {
+  background-color: var(--yellow);
+  color: var(--black);
+}
+body[data-view="linear"] .site-header button:focus-visible {
+  outline-color: currentColor;
+}
+
+/* linear 오른쪽: 검은 배경 위에 문구와 사양, 그 아래 작품 이미지 */
+.gallery-detail {
+  background-color: #000000;
+  color: #ffffff;
+}
+.gallery-detail .gallery-information {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem var(--side-padding);
+  text-align: center;
+}
+.gallery-detail .gallery-caption,
+.gallery-detail .gallery-metadata {
+  margin: 0;
+  text-align: center;
+}
+.gallery-hyper-link {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.gallery-hyper-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.gallery-detail .image-frame,
+.gallery-detail .image-placeholder {
+  background-color: #000000;
+  color: #ffffff;
+}
+.gallery-detail .gallery-hyper-link:focus-visible {
+  outline-color: #ffffff;
+}

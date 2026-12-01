@@ -1,981 +1,860 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="김채린 시각디자인 포트폴리오">
-  <title>Chaerin Kim — Portfolio</title>
-
-  <style>
-    :root {
-      --left: 50%;
-      --ink: #111;
-      --line: #b9b9b9;
-      --paper: #fff;
-      --muted: #777;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Arial, "Helvetica Neue", "Noto Sans KR", sans-serif;
-    }
-
-    button {
-      color: inherit;
-      font: inherit;
-    }
-
-    .spread {
-      display: grid;
-      grid-template-columns: var(--left) 1fr;
-      min-height: 100dvh;
-    }
-
-    .page {
-      min-width: 0;
-      height: 100dvh;
-      overflow-y: auto;
-      scrollbar-color: #bbb transparent;
-      scrollbar-width: thin;
-    }
-
-    .left {
-      position: relative;
-      padding: 46px 44px 90px 54px;
-    }
-
-    .right {
-      padding: 0 0 48px;
-      background: #fff;
-    }
-
-    .spine {
-      position: fixed;
-      z-index: 20;
-      top: 0;
-      bottom: 0;
-      left: var(--left);
-      width: 13px;
-      transform: translateX(-50%);
-      cursor: col-resize;
-      touch-action: none;
-    }
-
-    .spine::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 6px;
-      width: 1px;
-      background: var(--line);
-      transition: width 0.15s, background 0.15s;
-    }
-
-    .spine:hover::after,
-    .spine.dragging::after {
-      width: 2px;
-      background: #111;
-    }
-
-    .spine-hint {
-      position: fixed;
-      z-index: 21;
-      top: 50%;
-      left: var(--left);
-      display: grid;
-      width: 27px;
-      height: 42px;
-      place-items: center;
-      transform: translate(-50%, -50%);
-      border: 1px solid #aaa;
-      border-radius: 20px;
-      background: #fff;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .spine-hint::before {
-      content: "↔";
-      font-size: 14px;
-    }
-
-    .brand {
-      display: block;
-      margin: 0 0 10px;
-      padding: 0;
-      border: 0;
-      background: none;
-      font-size: 18px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .brand:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .about {
-      display: none;
-      max-width: 560px;
-      margin: 0 0 22px;
-      font-size: 15px;
-      line-height: 1.45;
-      word-break: keep-all;
-    }
-
-    .about.open {
-      display: block;
-    }
-
-    .meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0;
-      margin-bottom: 20px;
-      font-size: 18px;
-      line-height: 1.32;
-    }
-
-    .meta button {
-      padding: 0;
-      border: 0;
-      background: none;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .meta button:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .contact-info {
-      display: none;
-      margin: 4px 0 17px;
-      font-size: 15px;
-      line-height: 1.45;
-    }
-
-    .contact-info.open {
-      display: block;
-    }
-
-    .contact-info a {
-      display: block;
-      width: max-content;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .contact-info a:hover {
-      text-decoration: underline;
-    }
-
-    .work-label {
-      display: none;
-    }
-
-    .index {
-      max-width: 680px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .index button {
-      display: block;
-      width: 100%;
-      padding: 4px 0;
-      border: 0;
-      background: none;
-      font-size: clamp(15px, 1.1vw, 18px);
-      font-style: italic;
-      line-height: 1.31;
-      letter-spacing: -0.02em;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .index button:hover,
-    .index button.active {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .index .lead,
-    .index .title {
-      color: inherit;
-      font-weight: 400;
-    }
-
-    .project-head {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    .gallery {
-      display: grid;
-      gap: 0px;
-    }
-
-    .figure {
-      display: grid;
-      justify-items: center;
-      gap: 0px;
-      margin: 0;
-    }
-
-    .art {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 100vh;
-      object-fit: contain;
-      background: #ededed;
-    }
-
-    .placeholder {
-      display: grid;
-      min-height: 220px;
-      max-height: 100vh;
-      place-items: center;
-      border: 0;
-      background: #ededed;
-      color: #888;
-      font-size: 12px;
-      letter-spacing: 0.03em;
-    }
-
-    .landscape {
-      aspect-ratio: 16 / 10;
-    }
-
-    .portrait {
-      width: min(70%, 520px);
-      aspect-ratio: 3 / 4;
-    }
-
-    .wide {
-      aspect-ratio: 2 / 1;
-    }
-
-    .square {
-      width: min(78%, 620px);
-      aspect-ratio: 1 / 1;
-    }
-
-    figcaption {
-      display: none;
-    }
-
-    @media (max-width: 760px) {
-      :root {
-        --left: 100%;
-      }
-
-      .spread {
-        display: block;
-      }
-
-      .left {
-        min-height: 100dvh;
-        height: auto;
-        padding: 28px 22px 74px;
-      }
-
-      .right {
-        min-height: 100dvh;
-        height: auto;
-        padding: 0 0 60px;
-        border-top: 1px solid var(--line);
-      }
-
-      .spine,
-      .spine-hint {
-        display: none;
-      }
-
-      .index button {
-        font-size: 16px;
-      }
-
-      .portrait,
-      .square {
-        width: 100%;
-      }
-
-      .contact-footer {
-        right: 22px;
-        bottom: 28px;
-        left: 22px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        scroll-behavior: auto !important;
-      }
-    }
-
-        .contact-footer {
-      position: absolute;
-      right: 44px;
-      bottom: 34px;
-      left: 54px;
-      font-size: 18px;
-      line-height: 1.32;
-    }
-
-    .contact-footer > button {
-      padding: 0;
-      border: 0;
-      background: none;
-      cursor: pointer;
-    }
-
-    .contact-footer > button:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .contact-footer .contact-info {
-      margin: 6px 0 0;
-    }
-  </style>
+  <meta name="theme-color" content="#ffdf00">
+  <meta name="description" content="채책 — 김채린의 움직이는 아고라. hyper, linear, piim.">
+  <title>채책 ChaeChaek — hyper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
+<body data-view="hyper" data-about-open="false">
+  <a class="skip-link" href="#main">작품으로 바로 가기</a>
 
-<body>
-  <main class="spread">
-    <section class="page left" aria-label="작품 인덱스">
-      <button
-        class="brand"
-        id="aboutButton"
-        type="button"
-        aria-expanded="false"
-      >
-        Chaerin Kim
-      </button>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <button class="brand" id="about-button" type="button"
+        aria-label="채책 소개" aria-controls="about-panel" aria-expanded="false">ChaeChaek</button>
+      <p class="header-quote" id="header-quote" aria-live="off">그래서 이게 어떻게 된 것이냐면요...</p>
+      <nav class="view-switch" aria-label="포트폴리오 페이지">
+        <button class="view-button" type="button" data-category="hyper"
+          aria-controls="hyper-view" aria-pressed="true">hyper</button><span aria-hidden="true">/</span>
+        <button class="view-button" type="button" data-category="linear"
+          aria-controls="linear-view" aria-pressed="false">linear</button><span aria-hidden="true">/</span>
+        <button class="view-button" type="button" data-category="piim"
+          aria-controls="piim-view" aria-pressed="false">piim</button><span aria-hidden="true">/</span>
+      </nav>
+    </div>
+  </header>
 
-      <div class="about" id="aboutPanel">
-        채책은 김채린 외 2인 이상 함께하며 다양한 활동이 펼쳐지는
-        자유로운 소통의 공간이자 모임입니다. 서울 및 경기도 중심으로
-        미학 판단에서 영감을 얻어 실험적인 그래픽을 작업합니다.
+  <section class="about-panel" id="about-panel" aria-label="채책 소개와 연락처" hidden>
+    <div class="about-copy">
+      <p>채책의 김채린은 어디든지 넘나들고 파고듭니다.</p>
+      <p>그 중에서도 책을 비롯한 움직이는 하이퍼텍스트를 계속 찾고 있어요.</p>
+      <p>김채린은 현재… 졸업을 앞두고 있어요.</p>
+    </div>
+    <div class="contact">
+      <h2>Contact</h2>
+      <p><a class="phone-link" href="tel:+821037132701">+82 10 3713 2701</a></p>
+      <p><a href="mailto:chaerinrla@gmail.com">chaerinrla@gmail.com</a></p>
+      <p><a href="https://www.instagram.com/chaerinrla/" target="_blank" rel="noopener noreferrer">@chaerinrla</a></p>
+    </div>
+  </section>
+
+  <main id="main" tabindex="-1">
+    <section class="view hyper-view" id="hyper-view" aria-label="hyper, 끝없이 이어지는 작품 문장">
+      <div id="hyper-list"></div>
+      <div id="hyper-sentinel" aria-hidden="true"></div>
+    </section>
+
+    <section class="view gallery-view" id="linear-view" aria-label="linear, 이미지로 보는 작품" hidden>
+      <div class="gallery-list" id="image-list" role="region"
+        aria-label="작품 이미지 목록, 위아래로 스크롤" tabindex="0"></div>
+      <div class="gallery-detail" id="gallery-detail" role="region"
+        aria-label="선택한 작품의 상세 이미지와 정보" tabindex="0"></div>
+      <p class="visually-hidden" id="gallery-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="view piim-view" id="piim-view" aria-label="piim, 그래픽 듀오" hidden>
+      <div class="piim-stage" id="piim-stage">
+        <h1 class="piim-wordmark" id="piim-wordmark" aria-label="piim">piiiiiiiiiiiiiiiiiiiim</h1>
       </div>
-
-      <nav class="meta">
-  <button type="button">Works</button>
-</nav>
-
-<div class="contact-footer">
-  <button
-    id="contactButton"
-    type="button"
-    aria-expanded="false"
-  >
-    Contact
-  </button>
-
-  <div class="contact-info" id="contactPanel">
-    <a href="mailto:chaerinrla@gmail.com">
-      chaerinrla@gmail.com
-    </a>
-
-    <a
-      href="https://instagram.com/chaerinrla"
-      target="_blank"
-      rel="noreferrer"
-    >
-      @chaerinrla
-    </a>
-  </div>
-</div>
-
-      <p class="work-label" id="work">Selected Work</p>
-      <ol class="index" id="index"></ol>
+      <p class="visually-hidden" id="piim-status" role="status" aria-live="polite"></p>
     </section>
-
-    <section
-      class="page right"
-      id="detail"
-      aria-live="polite"
-      aria-label="선택한 작품 이미지"
-    >
-      <header class="project-head">
-        <h1 id="projectTitle"></h1>
-        <span class="counter" id="counter"></span>
-      </header>
-
-      <div class="gallery" id="gallery"></div>
-    </section>
+    <noscript>작품을 보려면 브라우저의 JavaScript를 켜 주세요.</noscript>
   </main>
 
-  <div
-    class="spine"
-    id="spine"
-    role="separator"
-    aria-orientation="vertical"
-    aria-label="좌우 화면 너비 조절"
-    tabindex="0"
-  ></div>
-
-  <div
-    class="spine-hint"
-    id="hint"
-    aria-hidden="true"
-  ></div>
+  <footer class="site-footer">
+    <p>© <span id="copyright-year">2026</span>. Chaerin Kim.</p>
+  </footer>
 
   <script>
-    /*
-      ==========================================================
-      작품 관리 방법
-      ==========================================================
+    "use strict";
 
-      title
-      작품 제목
-
-      lead
-      작품 제목 앞에 표시할 설명
-
-      thumbnail
-      대표 이미지 파일명
-
-      processPrefix
-      과정 이미지 파일명 앞부분
-
-      processCount
-      불러올 과정 이미지 개수
-
-      thumbnailCaption
-      대표 이미지 아래 캡션
-
-      processCaptions
-      과정 이미지별 캡션
-
-      enabled
-      true  = 작품 목록에 표시
-      false = 작품 목록에서 숨김
-
-
-      예시:
-
-      {
-        lead: '',
-        title: '새로운 작품',
-        thumbnail: '19.png',
-        processPrefix: '19_',
-        processCount: 20,
-        thumbnailCaption: '완성 작품',
-        processCaptions: {
-          1: '첫 번째 스케치',
-          2: '그래픽 테스트',
-          5: '최종 인쇄 테스트'
-        },
-        enabled: true
-      }
-
-      위와 같이 설정하면:
-
-      19.png
-      19_1.png
-      19_2.png
-      ...
-      19_20.png
-
-      파일을 자동으로 불러옵니다.
-    */
-
+    /* 작품 정보는 이 목록 한 곳에서 수정합니다. hyper와 linear가 함께 사용합니다.
+       thumbnail: linear 대표 이미지 / images: 순서대로 나열할 상세 이미지
+       metadata: 작품 사양 / description: 기존 소개 / video: 영상 주소
+       hyperText: hyper 오른쪽의 긴 글. 각 작품의 이 항목을 따로 수정하면 됩니다.
+       이미지가 아직 없는 문구는 hyper에만 표시됩니다.
+       b1은 제목과 문구가 미지정되어 파일의 작품 번호를 임시로 표시합니다. */
     const works = [
-  {
-    lead: '문장의 점토화',
-    title: '‘문장의 점토화’ Clayct (2026)',
-    thumbnail: '1.png',
-    processPrefix: '1_',
-    processExtension: 'png',
-    processCount: 12,
-    enabled: true
-  },
-
-  {
-    lead: '광장시장',
-    title: '+조각 더하기+ (2024)',
-    thumbnail: '2.png',
-    processPrefix: '2_',
-    processExtension: 'jpg',
-    processCount: 17,
-    enabled: true
-  },
-
-  {
-    lead: '청년과 로컬을 연결하다',
-    title: '(주)로컬로 브랜딩 (2022)',
-    thumbnail: '3.png',
-    processPrefix: '3_',
-    processExtension: 'jpg',
-    processCount: 17,
-    enabled: true
-  },
-
-  {
-    lead: '다매체타이포그래피',
-    title: 'Typo(!) Radio (2025)',
-    thumbnail: '4.png',
-    processPrefix: '4_',
-    processExtension: 'jpg',
-    processCount: 19,
-    enabled: true
-  },
-
-  {
-    lead: '',
-    title: 'Moon Jars New POV (2025)',
-    thumbnail: '5.png',
-    processPrefix: '5_',
-    processExtension: 'png',
-    processCount: 12,
-    enabled: true
-  },
-
-  {
-    lead: '',
-    title: '복합 판화 (2026)',
-    thumbnail: '6.png',
-    processPrefix: '6_',
-    processExtension: 'png',
-    processCount: 8,
-    enabled: true
-  },
-
-  {
-    lead: '',
-    title: '채책 ‘색깔들이 쌓여 포스터가 만들어질 때까지 (2026’',
-    thumbnail: '7.png',
-    processPrefix: '7_',
-    processExtension: 'png',
-    processCount: 50,
-    enabled: true
-  },
-
       {
-        lead: '',
-        title: 'Navisis Patterns Flag (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "a1",
+            "excerpt": "액셀로 조판된 책에 빠져버린 나머지 함께 전달된 매체의 일부가 되어버렸다?",
+            "thumbnail": "./img/a1-thumbnail.JPG",
+            "images": [
+                  "./img/a1-1.JPG",
+                  "./img/a1-2.JPG",
+                  "./img/a1-3.JPG",
+                  "./img/a1-4.JPG"
+            ],
+            "title": "움움직직이이는는 아아고고라라",
+            "metadata": "움움직직이이는는 아아고고라라 / 2026. 10. / Graphic / 10*200cm / 신신명조 / 반누보 200g",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur?"
       },
-
       {
-        lead: '',
-        title: '금속 활자 포스터 (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "a2",
+            "excerpt": "고대 그리스에서는…",
+            "thumbnail": "./img/a2-thumbnail.jpg",
+            "images": [
+                  "./img/a2-1.jpg",
+                  "./img/a2-2.jpg"
+            ],
+            "title": "입는 책",
+            "metadata": "입는 책 / 2026. 10. / Graphic / 15*200cm / 신신명조, 한체 / 문켄프린트 크림 80g",
+            "description": "고대의 아고라는 사람들이 모여 말하고, 질문하고, 서로의 존재를 확인하면서 개인의 생각을 공동체의 언어로 전환하던 장소였다.\n\n이 책에서는 물리적인 광장 대신 인터뷰라는 대화의 형식 자체가 작은 아고라가 된다. 인터뷰어와 인터뷰이는 질문과 답변을 주고받으며 아직 존재하지 않는 작가와 작품, 사건을 공적인 언어로 호명한다.\n\n누군가를 작가라고 부르고, 그의 미래를 질문하고, 그 답변을 한 권의 책으로 공개하는 순간 아직 오지 않은 미래는 잠시 현실의 자리를 얻는다. 이 책은 결국 다음과 같은 질문을 던진다.\n\n작가는 작품을 만든 뒤에 작가가 되는가, 아니면 누군가 그를 작가라고 부르는 순간부터 작가가 되는가?",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur?Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '생각하는 사람 꼴라쥬 (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "a3",
+            "excerpt": "다만 이 제안은 글만으로 다 옮겨지지 않는다.",
+            "thumbnail": "./img/a3-thumbnail.JPG",
+            "images": [],
+            "title": "Moving Caption",
+            "metadata": "Moving Caption / 2026. 10. / Video / 1920*1080px / 단채널 비디오 / 컬러 / 04:28",
+            "description": "",
+            "video": "https://youtu.be/gGO8oV1ICrc?si=-AFYu6WOsGj9ZG22",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '정물화 래스터 (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b1",
+            "excerpt": "b1",
+            "thumbnail": "./img/b1-thumbnail.png",
+            "images": [
+                  "./img/b1-thumbnail.png"
+            ],
+            "title": "b1",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '걸리버 여행기 실험 (2025)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b2",
+            "excerpt": "내가 슬픈 음악을 들을때, 내 이어폰은 신나게 춤을 춰.",
+            "thumbnail": "./img/b2-thumbnail.png",
+            "images": [
+                  "./img/b2-1.png",
+                  "./img/b2-2.png",
+                  "./img/b2-3.png",
+                  "./img/b2-4.png",
+                  "./img/b2-5.png",
+                  "./img/b2-6.png",
+                  "./img/b2-7.png",
+                  "./img/b2-8.png",
+                  "./img/b2-9.png",
+                  "./img/b2-10.png",
+                  "./img/b2-11.png",
+                  "./img/b2-12.png",
+                  "./img/b2-13.png",
+                  "./img/b2-14.png",
+                  "./img/b2-15.png",
+                  "./img/b2-16.png",
+                  "./img/b2-17.png",
+                  "./img/b2-18.png",
+                  "./img/b2-19.png",
+                  "./img/b2-20.png",
+                  "./img/b2-21.png",
+                  "./img/b2-22.png",
+                  "./img/b2-23.png",
+                  "./img/b2-24.png",
+                  "./img/b2-25.png",
+                  "./img/b2-26.png",
+                  "./img/b2-27.png",
+                  "./img/b2-28.png",
+                  "./img/b2-29.png",
+                  "./img/b2-30.png",
+                  "./img/b2-31.png",
+                  "./img/b2-32.png",
+                  "./img/b2-33.png",
+                  "./img/b2-34.png",
+                  "./img/b2-35.png"
+            ],
+            "title": "After Party",
+            "metadata": "After Party / 2026. 10. / Editorial / 210*297mm, 150*297mm / Bodoni, 순명조 / 아트지 100g",
+            "description": "미정",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: 'How to Work Better? (2025)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b3",
+            "excerpt": "눈으로 만지시오. 말보다 가까이 두시오.",
+            "thumbnail": "./img/b3-thumbnail.png",
+            "images": [
+                  "./img/b3-1.png",
+                  "./img/b3-2.png",
+                  "./img/b3-3.png",
+                  "./img/b3-4.png",
+                  "./img/b3-5.png",
+                  "./img/b3-7.png",
+                  "./img/b3-10.png"
+            ],
+            "title": "눈으로 만지시오. 말보다 가까이 두시오.",
+            "metadata": "눈으로 만지시오. 말보다 가까이 두시오. / 210*135mm / 무선제본 / 모조지 100g",
+            "description": "미정",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '오래된 나이테 속 세월의 흔적 레터링 (2025)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b4",
+            "excerpt": "◯◯◯ 《작품 제목》, 2024–2026 종이에 디지털 인쇄, 무선제본 152쪽, 115×150 mm",
+            "thumbnail": "./img/b4-thumbnail.png",
+            "images": [
+                  "./img/b4-1.png",
+                  "./img/b4-2.png",
+                  "./img/b4-3.png",
+                  "./img/b4-4.png",
+                  "./img/b4-5.png"
+            ],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: 'Are We A Circle? (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b5",
+            "excerpt": "Interviewing Photographer Nawoo Kim: Her Story Becomes Her Photography",
+            "thumbnail": "./img/b5-thumbnail.png",
+            "images": [
+                  "./img/b5-1.png",
+                  "./img/b5-2.png",
+                  "./img/b5-3.png"
+            ],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '피자 과정책 (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "b6",
+            "excerpt": "이야기는 처음과 결말이 없고, 무한하게 반복된다. 마지막으로 이 모든 제언을 통틀어 문자로 정리한 수동적인 하이퍼텍스트가 나타난다.",
+            "thumbnail": "./img/b6-thumbnail.png",
+            "images": [
+                  "./img/b6-thumbnail.png"
+            ],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '이미지 교집합 (2024)',
-        thumbnail: '',
-        processPrefix: '',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: true
+            "id": "clayct",
+            "excerpt": "그대들은 이미 알고 있지 않았는가? 이 점토의 발췌 말이다.",
+            "images": [
+                  "./img/clayct-2.png",
+                  "./img/clayct-3.png",
+                  "./img/clayct-4.png",
+                  "./img/clayct-5.png",
+                  "./img/clayct-6.png",
+                  "./img/clayct-7.png",
+                  "./img/clayct-8.png",
+                  "./img/clayct-9.png",
+                  "./img/clayct-10.png",
+                  "./img/clayct-11.png",
+                  "./img/clayct-12.png"
+            ],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "thumbnail": "./img/clayct-thumbnail.png",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '작품 19 제목 입력',
-        thumbnail: '19.png',
-        processPrefix: '19_',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: false
+            "id": "pending2",
+            "excerpt": "기대도 됩니다. 그럼에도 사람들은 모두 제각기 다른 기댐을 가지고 있지요.",
+            "images": [],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       },
-
       {
-        lead: '',
-        title: '작품 20 제목 입력',
-        thumbnail: '20.png',
-        processPrefix: '20_',
-        processCount: 0,
-        thumbnailCaption: '',
-        processCaptions: {},
-        enabled: false
+            "id": "pending3",
+            "excerpt": "Look What you made me do",
+            "images": [],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
+      },
+      {
+            "id": "pending4",
+            "excerpt": "394573/ 1079/ 671/ 10501/ 0402/ 09395",
+            "images": [],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
+      },
+      {
+            "id": "pending5",
+            "excerpt": "색깔들이 쌓여 포스터가 만들어질 때까지",
+            "images": [],
+            "title": "",
+            "metadata": "",
+            "description": "",
+            "hyperText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum. t is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)."
       }
-    ].filter((work) => work.enabled);
+];
+    const textWorks = works;
+    const imageWorks = works.filter(work => work.thumbnail);
+    const workInfo = Object.fromEntries(works.map(work => [work.id, work]));
 
-    const ratios = [
-      'landscape',
-      'wide',
-      'portrait',
-      'square'
-    ];
+    /* 헤더 문구. 10000ms = 10초이며, 바로 같은 문구가 나오지 않게 고릅니다. */
+    const QUOTE_INTERVAL = 10000;
+    const headerQuotes = [
+      "필요에 따라 사람들에게 선보일 때만 하나로 보여주고 해체 시 각자 가져간다.",
+      "서로의 관계가 의도적으로 뒤엉키는 시도",
+      "대부분의 활용 영역에서 차출되는 미적 가치가 거미줄처럼 끊임없이 반복하거나 반복하거나 반복하거나",
+      "\"겉모양보다 의미를 중시하는 유일한 배열법. 그러나 겉모양도 좋다.\"",
+      "결국 예술이 여전히 '인간적인' 생명력을 가지고 있어야 하는 이유 아닌가.",
+      "다시 정독하는 것은 시간적 사치이나 학생으로서 반드시 짚고 넘어가야 하는 재사유의 첨삭 기간이 아닐까.",
+      "처음느낀 떫떠름한 맛에 살짝 놀라 다시 꾹 참고 맛보는 두번째 시도에서는 아주 옅은 달콤함에 다시 한번 놀란다.",
+      "미적 판단의 허망과 환각에 사로잡히지 않고, 스스로 깨달을 수 있는 미적 장치를 개척해나가야 하지 않을까.",
+      "\"무한히 실행하는 단계에 이른다면 모든 문제는 해결 될 것이다.\" ㅋㅋ",
+      "과연 그럴까. 일란성 쌍둥이의 대량 생산이라.",
+      "Phase. 지점 도달 단계. 무한 딜레마에 빠지도록 유도한다.",
+      "\"뜻 밖에도 미적 의견 충돌.\"",
+      "기본적으로 비어 있기에 새로운 것을 받아들일 준비가 되어있다. 동시에 그 문을 열고 들어올 의도치 않은 대상도 힘의 일부분인가?",
+      "가엾은 버나드. 스스로의 동굴에 갇혀버린다...",
+      "\"경험이 매개되면 될수록 매개의 속성이 중요해진다.\"",
+      "부서진 날개일지라도",
+      "자연의 웅장함 앞에 인간 중심 시대의 허무와 조화를 길게 지켜보도록 한 점이 인상깊었다.",
+      "사계절을 뚜렷하게 넣지 않은 이유는 따로 있을까?",
+      "하다못해 빛을 실크 스크린으로 하나 하나 완성한 사람, 평균값을 내어 점묘법처럼 일일히 찍었다는 사람도 있다. 작품과 다름없다.",
+      "그냥 매혹적이고 고전적이며 아름다웠다. 다만, 조향을 더 세게하면 어땠을까.",
+      "둔탁하게 톡톡 터지는 알갱이들의 연속적인 움직임.",
+      "다시 가봐야할 것 같다.",
+      "아무 생각없이 갔던 공간에 진짜 미나가와 아키라가 서있었다. \"Konnichwa. We are student majored in commnuncation and graphic design. Your works always inspire us. We respect you so much.\"",
+      "특히 그림 앞에 사진 또는 사진 앞에 그림을 활용한 매체의 과정이 인상적이다.",
+      "\"카메라는 어렵고도 친밀한 타자.\"",
+      "외부의 압력을 받아들이는 개인의 심리적 형태를 표현하여 높이의 변화로 인해 구 속의 모래는 모두 비워졌다. 그래서 무게는 좀 가벼워졌을까?",
+      "미디어도 소홀히 생각하면 안된다.",
+      "흥미로운 건 왜 저런 모양일까? 왜 거울을 설치했을까? 난 처음에 동물이 거울을 보며 자신의 모습을 인식하도록 말하는 줄 알았으나 그게 아니였다.",
+      "어쨌든 책을 더 많이 디자인해보아야 한다.",
+      "시간이 흐를수록 특유의 아웃라인의 컬러와 두께 정교함이 더 세밀해져서 더 더 감탄스러웠다.",
+      "어떻게든 버티고 일어서려고 하는 아주 희미하지만 명료한 LB씨의 의지가 돋보였다. 관계와 상호작용 속 사랑이라는 의지가 있기에 우리는 또 살아가는 게 아닐까.",
+      "그래서 다시 용기를 내 갔더니 사람은 너무 많아서 힘들었지만 뿌듯했다.",
+      "타인의 시각 언어를 접할 수 있어서 좋은 기회였다.",
+      "거창하지 않아도 때가 되면 실행한다.",
+      "봄에 대한, 봄으로 인한, 봄을 원한.",
+      "그 스무디를 마시려고 35분 이상 기다려서 마셨다.",
+      "두 사람의 애틋함이 비단 그렇게 되기까지 얼마나 그림자 속에 숨겨졌는지 느껴져서 슬펐다.",
+      "타이포그래피의 속공간 처럼 그 작은 것 안에 얼마나 애쓴 흔적이 꽉차 있을까 싶은.",
+      "무엇하려 애쓰고 무엇하려 감출까?",
+      "친구가 선물해준 작은 노트에 얹어진 이야기 일부.",
+      "그 사이에 가시같은 막연함이 자라 앉았구나.",
+      "다음 주에 나를 제외한 다른 사람들의 평을 들어야 함.",
+      "환각과 허점과 평화와 생각하는 사람들",
+      "정답을 아는 사람 보다 정답의 의미를 아는 사람. 질문을 할 줄 아는 사람.",
+      "물감 두 종류 섞기. 옵셉, 유화 물감 굿.",
+      "밤에 몰래 그림 그리는 화가.",
+      "다녔거나 다닐 뻔 했거나 다닐 수 없었던 곳들.",
+      "우리가 선택한 것을 최고로 만들자.",
+      "폭이 좁은 대신 그 안의 물렁한 내면은 헤아릴 수 없을 정도로 깊다.",
+      "한옥 집에 살기까지.",
+      "내가 만약 인터뷰를 하게 된다면...",
+      "성취는 나를 밀어주기는 하지만 안아주지는 못했다."
+];
 
-    const index = document.querySelector('#index');
-    const gallery = document.querySelector('#gallery');
-    const detail = document.querySelector('#detail');
-    const projectTitle = document.querySelector('#projectTitle');
-    const counter = document.querySelector('#counter');
+    const views = {
+      hyper: document.getElementById("hyper-view"),
+      linear: document.getElementById("linear-view"),
+      piim: document.getElementById("piim-view")
+    };
+    const categoryButtons = document.querySelectorAll("[data-category]");
+    const aboutButton = document.getElementById("about-button");
+    const aboutPanel = document.getElementById("about-panel");
+    const headerQuote = document.getElementById("header-quote");
+    const galleryDetail = document.getElementById("gallery-detail");
+    const galleryStatus = document.getElementById("gallery-status");
+    let currentView = "hyper";
+    let hyperScrollTop = 0;
+    let aboutOpen = false;
 
-    works.forEach((work, indexNumber) => {
-      const item = document.createElement('li');
-      const button = document.createElement('button');
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
 
-      button.type = 'button';
-      button.dataset.index = indexNumber;
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
 
-      button.innerHTML =
-        (work.lead
-          ? `<span class="lead">${work.lead} </span>`
-          : '') +
-        `<span class="title">${work.title}</span>`;
-
-      button.addEventListener('click', () => {
-        showWork(indexNumber);
+    function makeImage(src, alt, eager = false) {
+      const frame = makeElement("div", "image-frame");
+      const image = document.createElement("img");
+      const placeholder = makeElement("span", "image-placeholder", "이미지 준비 중");
+      placeholder.hidden = true;
+      image.alt = alt;
+      image.loading = eager ? "eager" : "lazy";
+      image.decoding = "async";
+      image.draggable = false;
+      // 확장자 대소문자가 달라도 실제 파일을 순서대로 찾아봅니다.
+      const match = src.match(/^(.*)\.(jpe?g|png)$/i);
+      const candidates = match
+        ? [...new Set([src, ...["jpg", "JPG", "jpeg", "JPEG", "png", "PNG"].map(ext => `${match[1]}.${ext}`)])]
+        : [src];
+      let candidate = 0;
+      function loadCandidate() {
+        const path = candidates[candidate];
+        frame.classList.toggle("image-frame--png", /\.png(?:[?#]|$)/i.test(path));
+        image.src = path;
+      }
+      image.addEventListener("error", () => {
+        if (++candidate < candidates.length) loadCandidate();
+        else { image.hidden = true; placeholder.hidden = false; }
       });
+      frame.append(image, placeholder);
+      loadCandidate();
+      return frame;
+    }
 
-      item.append(button);
-      index.append(item);
-    });
+    function makeVideo(url, title) {
+      const frame = makeElement("div", "video-frame");
+      const id = new URL(url).pathname.split("/").filter(Boolean).pop();
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+      iframe.title = title || "작품 영상";
+      iframe.loading = "lazy";
+      iframe.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.append(iframe);
+      return frame;
+    }
 
-    function createImageFigure(work, file, imageNumber) {
-      const figure = document.createElement('figure');
-      const image = document.createElement('img');
-      const caption = document.createElement('figcaption');
+    function makeDetailImage(item, work, index, eager = false) {
+      const title = workInfo[work.id]?.title || work.excerpt || work.alt;
+      const src = typeof item === "string" ? item : item.src;
+      const alt = typeof item === "string"
+        ? `${title} 상세 이미지 ${index + 1}`
+        : item.alt || `${title} 상세 이미지 ${index + 1}`;
+      return makeImage(src, alt, eager);
+    }
 
-      figure.className = 'figure';
-      image.className = 'art';
-      image.src = file;
-      image.decoding = 'async';
-      image.loading = imageNumber < 2 ? 'eager' : 'lazy';
+    function workMetadata(info) {
+      if (info.metadata) return info.metadata;
+      return [info.title, info.date || info.year, info.type,
+        [info.method, info.size].filter(Boolean).join(", "),
+        info.typeface, info.paper, info.printing].filter(Boolean).join(" / ")
+        || "작품명 / 날짜 / 유형 / 제작 방식 및 크기 / 서체 / 종이 / 인쇄";
+    }
 
-      if (imageNumber === 0) {
-        image.alt = `${work.title} 대표 이미지`;
-        caption.textContent =
-          work.thumbnailCaption || 'Thumbnail';
+    /* linear: 문구와 작품 사양을 이미지 위에 가운데 정렬합니다. */
+    function makeWorkContent(work) {
+      const info = workInfo[work.id] || work;
+      const images = info.images?.length ? info.images : (work.thumbnail ? [work.thumbnail] : []);
+      const fragment = document.createDocumentFragment();
+      const information = makeElement("div", "gallery-information");
+      const caption = makeElement("h2", "gallery-caption");
+      const hyperLink = makeElement("button", "gallery-hyper-link", info.excerpt || info.title || "작품 정보");
+      hyperLink.type = "button";
+      hyperLink.setAttribute("aria-label", `${info.excerpt || info.title}, hyper에서 작품 글 보기`);
+      hyperLink.addEventListener("click", () => openHyperWork(info));
+      caption.append(hyperLink);
+      information.append(caption);
+      if (info.metadata || info.title) {
+        information.append(makeElement("p", "gallery-metadata", info.metadata || info.title));
+      }
+      fragment.append(information);
+      if (info.video) fragment.append(makeVideo(info.video, info.title));
+      else images.forEach((item, index) => fragment.append(makeDetailImage(item, work, index, index === 0)));
+      return fragment;
+    }
+
+    /* hyper는 왼쪽 썸네일 하나, 오른쪽 기존 정보와 긴 글로 구성합니다. */
+    function makeHyperContent(work) {
+      const info = workInfo[work.id] || work;
+      const panel = makeElement("div", "hyper-panel");
+      const thumbnail = makeElement(info.thumbnail ? "button" : "div", "hyper-thumbnail");
+      if (info.thumbnail) {
+        thumbnail.type = "button";
+        thumbnail.setAttribute("aria-label", `${info.title || info.excerpt}, linear에서 작품 상세 보기`);
+        thumbnail.addEventListener("click", () => openLinearWork(info, panel.closest("details")?.id));
+        thumbnail.append(makeImage(info.thumbnail, info.title || info.excerpt, true));
       } else {
-        image.alt =
-          `${work.title} 과정 이미지 ${imageNumber}`;
-
-        caption.textContent =
-          work.processCaptions?.[imageNumber] ||
-          `Process ${String(imageNumber).padStart(2, '0')}`;
+        thumbnail.append(makeElement("div", "image-placeholder", "이미지 준비 중"));
       }
 
-      image.addEventListener('error', () => {
-        figure.remove();
-      });
+      const copy = makeElement("div", "hyper-copy");
+      const existing = makeElement("div", "hyper-existing-copy");
+      existing.append(makeElement("h2", "hyper-caption", info.excerpt || info.title || "작품 정보"));
+      if (info.metadata) existing.append(makeElement("p", "hyper-metadata", info.metadata));
+      if (info.description) existing.append(makeElement("p", "hyper-description", info.description));
+      if (info.video) {
+        const link = makeElement("a", "video-link", info.video);
+        link.href = info.video;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        existing.append(link);
+      }
+      copy.append(existing);
 
-      figure.append(image, caption);
-      gallery.append(figure);
+      if (info.hyperText) {
+        const essay = makeElement("p", "hyper-essay");
+        if (info.hyperText.startsWith("Lorem Ipsum")) {
+          essay.append(makeElement("strong", "", "Lorem Ipsum"));
+          essay.append(document.createTextNode(info.hyperText.slice("Lorem Ipsum".length)));
+        } else essay.textContent = info.hyperText;
+        copy.append(essay);
+      }
+      panel.append(thumbnail, copy);
+      return panel;
     }
 
-    function createPlaceholder(indexNumber) {
-      const labels = [
-        '대표 이미지 · Thumbnail',
-        '과정 이미지 · Process 01',
-        '과정 이미지 · Process 02'
-      ];
-
-      labels.forEach((label, placeholderNumber) => {
-        const figure = document.createElement('figure');
-        const placeholder = document.createElement('div');
-        const caption = document.createElement('figcaption');
-
-        figure.className = 'figure';
-
-        placeholder.className =
-          `art placeholder ${
-            ratios[
-              (indexNumber + placeholderNumber) %
-              ratios.length
-            ]
-          }`;
-
-        placeholder.textContent =
-          'Image will be placed here';
-
-        caption.textContent = label;
-
-        figure.append(placeholder, caption);
-        gallery.append(figure);
-      });
+    function makePanel(work) {
+      const scroller = makeElement("div", "work-scroll");
+      scroller.tabIndex = 0;
+      scroller.setAttribute("role", "group");
+      scroller.setAttribute("aria-label", `${work.title || work.excerpt} 작품 상세, 위아래로 스크롤`);
+      scroller.append(makeHyperContent(work));
+      enableDragScroll(scroller);
+      return scroller;
     }
 
-    function showWork(indexNumber) {
-      const work = works[indexNumber];
+    /* hyper: 새로고침 때 정한 순서가 한 묶음씩 무한 반복됩니다. */
+    const hyperOrder = shuffle(textWorks);
+    const hyperList = document.getElementById("hyper-list");
+    const hyperSentinel = document.getElementById("hyper-sentinel");
+    const MAX_HYPER_CYCLES = 8;
+    let cycleNumber = 0;
+    let growthPending = false;
 
-      document
-        .querySelectorAll('.index button')
-        .forEach((button, buttonNumber) => {
-          const isActive =
-            buttonNumber === indexNumber;
-
-          button.classList.toggle(
-            'active',
-            isActive
-          );
-
-          button.setAttribute(
-            'aria-current',
-            isActive ? 'true' : 'false'
-          );
+    function appendHyperCycle() {
+      const cycle = makeElement("div", "hyper-cycle");
+      cycle.dataset.cycle = String(cycleNumber++);
+      hyperOrder.forEach(work => {
+        const details = makeElement("details", "work work--text");
+        details.id = `${work.id}-hyper-${cycle.dataset.cycle}`;
+        details.dataset.workId = work.id;
+        const summary = makeElement("summary", "work-trigger");
+        summary.append(makeElement("span", "work-excerpt", work.excerpt));
+        details.append(summary);
+        details.addEventListener("toggle", () => {
+          if (details.open && !details.querySelector(".work-scroll")) details.append(makePanel(work));
         });
+        cycle.append(details);
+      });
+      hyperList.append(cycle);
+    }
 
-      projectTitle.textContent = work.title;
-
-      counter.textContent =
-        `${String(indexNumber + 1).padStart(2, '0')} / ` +
-        String(works.length).padStart(2, '0');
-
-      gallery.innerHTML = '';
-
-      if (work.thumbnail) {
-        createImageFigure(
-          work,
-          work.thumbnail,
-          0
-        );
-
-        for (
-          let imageNumber = 1;
-          imageNumber <= work.processCount;
-          imageNumber += 1
-        ) {
-          createImageFigure(
-            work,
-            `${work.processPrefix}${imageNumber}.${work.processExtension || 'png'}`,
-            imageNumber
-          );
-        }
-      } else {
-        createPlaceholder(indexNumber);
+    function trimDistantCycles() {
+      while (hyperList.children.length > MAX_HYPER_CYCLES) {
+        const candidate = [...hyperList.children].find(cycle =>
+          cycle.getBoundingClientRect().bottom < -window.innerHeight
+          && !cycle.contains(document.activeElement));
+        if (!candidate) break;
+        const height = candidate.getBoundingClientRect().height;
+        candidate.remove();
+        window.scrollBy({ top: -height, behavior: "instant" });
       }
+    }
 
-      detail.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+    function growHyper() {
+      if (currentView !== "hyper" || growthPending) return;
+      growthPending = true;
+      requestAnimationFrame(() => {
+        if (currentView === "hyper") {
+          let added = 0;
+          while (hyperSentinel.getBoundingClientRect().top < window.innerHeight + 1200 && added < 4) {
+            appendHyperCycle();
+            trimDistantCycles();
+            added++;
+          }
+        }
+        growthPending = false;
       });
     }
 
-    showWork(0);
-
-    function togglePanel(button, panel) {
-      const isOpen =
-        panel.classList.toggle('open');
-
-      button.setAttribute(
-        'aria-expanded',
-        String(isOpen)
-      );
+    window.addEventListener("scroll", () => {
+      if (currentView === "hyper" && hyperSentinel.getBoundingClientRect().top < window.innerHeight + 1200) growHyper();
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) growHyper();
+      }, { rootMargin: "0px 0px 1200px 0px" }).observe(hyperSentinel);
     }
 
-    const aboutButton =
-      document.querySelector('#aboutButton');
+    /* linear: 선택 전에는 오른쪽을 비워 두고, 선택한 이미지에만 노란 선을 둡니다. */
+    let selectedImageId = null;
+    let hyperReturnTargetId = null;
 
-    const aboutPanel =
-      document.querySelector('#aboutPanel');
-
-    const contactButton =
-      document.querySelector('#contactButton');
-
-    const contactPanel =
-      document.querySelector('#contactPanel');
-
-    aboutButton.addEventListener('click', () => {
-      togglePanel(aboutButton, aboutPanel);
-    });
-
-    contactButton.addEventListener('click', () => {
-      togglePanel(contactButton, contactPanel);
-    });
-
-    const root = document.documentElement;
-    const spine = document.querySelector('#spine');
-    const hint = document.querySelector('#hint');
-
-    let dragging = false;
-
-    function setSplit(pointerPosition) {
-      const minimum =
-        Math.max(270, window.innerWidth * 0.22);
-
-      const maximum =
-        Math.min(
-          window.innerWidth - 270,
-          window.innerWidth * 0.78
-        );
-
-      const position =
-        Math.min(
-          maximum,
-          Math.max(minimum, pointerPosition)
-        );
-
-      root.style.setProperty(
-        '--left',
-        `${position}px`
-      );
+    function openLinearWork(work, sourceId = null) {
+      hyperReturnTargetId = sourceId;
+      showView("linear");
+      // 같은 작품이 이미 열려 있어도 닫히지 않게 선택을 유지합니다.
+      selectImageWork(work, { toggle: false });
+      document.getElementById(work.id)?.scrollIntoView({
+        block: "nearest", inline: "nearest", behavior: "instant"
+      });
+      galleryDetail.focus({ preventScroll: true });
     }
 
-    spine.addEventListener(
-      'pointerdown',
-      (event) => {
-        dragging = true;
-        spine.classList.add('dragging');
-        spine.setPointerCapture(event.pointerId);
-        hint.style.opacity = '0';
+    function openHyperWork(work) {
+      showView("hyper");
+      let target = hyperReturnTargetId ? document.getElementById(hyperReturnTargetId) : null;
+      if (!target || target.dataset.workId !== work.id) {
+        // 무한 반복된 칸 중 현재 위치에서 가까운 같은 작품을 찾습니다.
+        const matches = [...hyperList.querySelectorAll("details")]
+          .filter(item => item.dataset.workId === work.id);
+        const headerHeight = document.getElementById("site-header").getBoundingClientRect().height;
+        target = matches.reduce((closest, item) =>
+          !closest || Math.abs(item.getBoundingClientRect().top - headerHeight)
+            < Math.abs(closest.getBoundingClientRect().top - headerHeight) ? item : closest, null);
       }
-    );
+      if (!target) return;
+      if (!target.querySelector(".work-scroll")) target.append(makePanel(work));
+      target.open = true;
+      hyperReturnTargetId = target.id;
+      target.querySelector("summary").focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+    }
 
-    spine.addEventListener(
-      'pointermove',
-      (event) => {
-        if (dragging) {
-          setSplit(event.clientX);
+    function selectImageWork(work, { toggle = true } = {}) {
+      selectedImageId = toggle && selectedImageId === work.id ? null : work.id;
+      document.querySelectorAll(".gallery-thumb").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.workId === selectedImageId));
+      });
+      galleryDetail.replaceChildren();
+      galleryDetail.scrollTop = 0;
+      if (!selectedImageId) {
+        galleryDetail.setAttribute("aria-label", "선택한 작품의 상세 이미지와 정보");
+        galleryStatus.textContent = "작품 상세를 닫았습니다.";
+        return;
+      }
+
+      const title = work.title || work.excerpt;
+      galleryDetail.append(makeWorkContent(work));
+      galleryDetail.setAttribute("aria-label", `${title} 상세 이미지와 작품 정보`);
+      galleryStatus.textContent = `${title} 작품을 표시합니다.`;
+    }
+
+    function renderImageWorks() {
+      const fragment = document.createDocumentFragment();
+      shuffle(imageWorks).forEach(work => {
+        const button = makeElement("button", "gallery-thumb");
+        button.type = "button";
+        button.id = work.id;
+        button.dataset.workId = work.id;
+        button.setAttribute("aria-label", `${work.title || work.excerpt}, 작품 상세 보기`);
+        button.setAttribute("aria-controls", "gallery-detail");
+        button.setAttribute("aria-pressed", "false");
+        button.append(makeImage(work.thumbnail, work.title || work.excerpt));
+        button.addEventListener("click", () => selectImageWork(work));
+        fragment.append(button);
+      });
+      document.getElementById("image-list").append(fragment);
+    }
+
+    function enableDragScroll(scroller) {
+      let drag = null;
+      scroller.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse" || event.button !== 0 || scroller.scrollHeight <= scroller.clientHeight) return;
+        if (event.target.closest("a, button, input, textarea, select, [contenteditable]")) return;
+        const rect = scroller.getBoundingClientRect();
+        if (event.clientX >= rect.left + scroller.clientWidth) return;
+        drag = { y: event.clientY, top: scroller.scrollTop, id: event.pointerId };
+        scroller.setPointerCapture(event.pointerId);
+        scroller.classList.add("is-dragging");
+        event.preventDefault();
+      });
+      scroller.addEventListener("pointermove", event => {
+        if (drag) scroller.scrollTop = drag.top - (event.clientY - drag.y);
+      });
+      function endDrag() {
+        if (!drag) return;
+        const id = drag.id;
+        drag = null;
+        scroller.classList.remove("is-dragging");
+        if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
+      }
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(name => scroller.addEventListener(name, endDrag));
+    }
+
+    /* 헤더 문구: 새로고침 직전 문구와도 겹치지 않게 고릅니다. */
+    let quoteIndex = -1;
+    try {
+      const stored = sessionStorage.getItem("chaechaek-last-quote");
+      if (stored !== null) quoteIndex = Number(stored);
+    } catch (_) { /* 로컬 파일에서 저장소가 제한되어도 계속 작동합니다. */ }
+
+    function changeQuote() {
+      if (headerQuotes.length < 2) {
+        headerQuote.textContent = headerQuotes[0] || "";
+        return;
+      }
+      if (Number.isInteger(quoteIndex) && quoteIndex >= 0 && quoteIndex < headerQuotes.length) {
+        let next = Math.floor(Math.random() * (headerQuotes.length - 1));
+        if (next >= quoteIndex) next++;
+        quoteIndex = next;
+      } else quoteIndex = Math.floor(Math.random() * headerQuotes.length);
+      headerQuote.textContent = headerQuotes[quoteIndex];
+      try { sessionStorage.setItem("chaechaek-last-quote", String(quoteIndex)); } catch (_) {}
+    }
+
+    /* piim: 새로고침할 때 2~4개를 만들고, 화면을 나가면 애니메이션을 멈춥니다. */
+    const piimStage = document.getElementById("piim-stage");
+    const piimWordmark = document.getElementById("piim-wordmark");
+    const piimStatus = document.getElementById("piim-status");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let dotsInitialized = false;
+    let dots = [];
+    let piimFrame = null;
+    let lastFrameTime = 0;
+
+    function measureDots() {
+      if (!piimStage.clientWidth) return;
+      const diameter = parseFloat(getComputedStyle(piimWordmark).fontSize) * 0.165;
+      piimStage.style.setProperty("--dot-size", `${diameter}px`);
+      dots.forEach(dot => {
+        dot.x = Math.max(0, Math.min(dot.x, piimStage.clientWidth - dot.element.offsetWidth));
+        dot.y = Math.max(0, Math.min(dot.y, piimStage.clientHeight - dot.element.offsetHeight));
+        dot.element.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
+      });
+    }
+
+    function initializeDots() {
+      if (dotsInitialized) return;
+      dotsInitialized = true;
+      const count = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < count; i++) {
+        const element = makeElement("button", "piim-dot");
+        element.type = "button";
+        element.setAttribute("aria-label", `움직이는 점 ${i + 1}, 누르면 사라집니다`);
+        piimStage.append(element);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 32 + Math.random() * 28;
+        const dot = { element, x: 0, y: 0, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          speed, turnIn: 1.5 + Math.random() * 3 };
+        dots.push(dot);
+        element.addEventListener("click", () => {
+          const hadFocus = document.activeElement === element;
+          dots = dots.filter(item => item !== dot);
+          element.remove();
+          piimStatus.textContent = `점이 사라졌습니다. ${dots.length}개가 남았습니다.`;
+          if (hadFocus) document.querySelector('[data-category="piim"]').focus({ preventScroll: true });
+          if (!dots.length) stopPiim();
+        });
+      }
+      measureDots();
+      dots.forEach(dot => {
+        dot.x = Math.random() * Math.max(0, piimStage.clientWidth - dot.element.offsetWidth);
+        dot.y = Math.random() * Math.max(0, piimStage.clientHeight - dot.element.offsetHeight);
+        dot.element.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
+      });
+    }
+
+    function animatePiim(now) {
+      piimFrame = null;
+      if (currentView !== "piim" || document.hidden || !dots.length) return;
+      const dt = Math.min((now - lastFrameTime) / 1000 || 0, 0.05) * (reducedMotion.matches ? 0.25 : 1);
+      lastFrameTime = now;
+      dots.forEach(dot => {
+        dot.turnIn -= dt;
+        if (dot.turnIn <= 0) {
+          const angle = Math.atan2(dot.vy, dot.vx) + (Math.random() - 0.5) * Math.PI;
+          dot.vx = Math.cos(angle) * dot.speed;
+          dot.vy = Math.sin(angle) * dot.speed;
+          dot.turnIn = 1.5 + Math.random() * 3;
         }
-      }
-    );
-
-    spine.addEventListener(
-      'pointerup',
-      () => {
-        dragging = false;
-        spine.classList.remove('dragging');
-      }
-    );
-
-    spine.addEventListener(
-      'pointercancel',
-      () => {
-        dragging = false;
-        spine.classList.remove('dragging');
-      }
-    );
-
-    spine.addEventListener(
-      'keydown',
-      (event) => {
-        const currentPosition =
-          parseFloat(
-            getComputedStyle(root)
-              .getPropertyValue('--left')
-          ) || window.innerWidth / 2;
-
-        if (event.key === 'ArrowLeft') {
-          setSplit(currentPosition - 20);
-          event.preventDefault();
+        const maxX = Math.max(0, piimStage.clientWidth - dot.element.offsetWidth);
+        const maxY = Math.max(0, piimStage.clientHeight - dot.element.offsetHeight);
+        dot.x += dot.vx * dt;
+        dot.y += dot.vy * dt;
+        if (dot.x < 0 || dot.x > maxX) {
+          dot.x = Math.max(0, Math.min(dot.x, maxX));
+          dot.vx = dot.x <= 0 ? Math.abs(dot.vx) : -Math.abs(dot.vx);
         }
-
-        if (event.key === 'ArrowRight') {
-          setSplit(currentPosition + 20);
-          event.preventDefault();
+        if (dot.y < 0 || dot.y > maxY) {
+          dot.y = Math.max(0, Math.min(dot.y, maxY));
+          dot.vy = dot.y <= 0 ? Math.abs(dot.vy) : -Math.abs(dot.vy);
         }
-      }
-    );
+        dot.element.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
+      });
+      piimFrame = requestAnimationFrame(animatePiim);
+    }
 
-    setTimeout(() => {
-      hint.style.opacity = '0';
-    }, 2800);
+    function startPiim() {
+      initializeDots();
+      measureDots();
+      if (!dots.length || piimFrame !== null || document.hidden) return;
+      lastFrameTime = performance.now();
+      piimFrame = requestAnimationFrame(animatePiim);
+    }
+
+    function stopPiim() {
+      if (piimFrame !== null) cancelAnimationFrame(piimFrame);
+      piimFrame = null;
+    }
+
+    /* 페이지와 소개 창. 소개 창은 현재 화면을 유지한 채 그 위에 내려옵니다. */
+    function setAbout(open) {
+      aboutOpen = open;
+      aboutPanel.hidden = !open;
+      aboutButton.setAttribute("aria-expanded", String(open));
+      document.body.dataset.aboutOpen = String(open);
+      headerQuote.hidden = currentView !== "hyper" || open;
+    }
+
+    function showView(mode) {
+      if (currentView === "hyper" && mode !== "hyper") hyperScrollTop = window.scrollY;
+      setAbout(false);
+      currentView = mode;
+      document.body.dataset.view = mode;
+      Object.entries(views).forEach(([name, element]) => { element.hidden = name !== mode; });
+      categoryButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.category === mode)));
+      headerQuote.hidden = mode !== "hyper";
+      document.title = `채책 ChaeChaek — ${mode}`;
+      measureHeader();
+      window.scrollTo({ top: mode === "hyper" ? hyperScrollTop : 0, behavior: "instant" });
+      if (mode === "hyper") growHyper();
+      if (mode === "piim") startPiim(); else stopPiim();
+    }
+
+    categoryButtons.forEach(button => button.addEventListener("click", () => showView(button.dataset.category)));
+    aboutButton.addEventListener("click", () => setAbout(!aboutOpen));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && aboutOpen) {
+        setAbout(false);
+        aboutButton.focus({ preventScroll: true });
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (currentView === "piim") { if (document.hidden) stopPiim(); else startPiim(); }
+    });
+
+    function measureHeader() {
+      const height = document.getElementById("site-header").getBoundingClientRect().height;
+      document.documentElement.style.setProperty("--current-header-height", `${height}px`);
+    }
+    window.addEventListener("resize", () => { measureHeader(); measureDots(); growHyper(); });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(measureHeader).observe(document.getElementById("site-header"));
+      new ResizeObserver(measureDots).observe(piimStage);
+    }
+    if (document.fonts) document.fonts.ready.then(() => { measureHeader(); measureDots(); growHyper(); });
+
+    function updateYear() {
+      document.getElementById("copyright-year").textContent = new Date().getFullYear();
+    }
+
+    for (let i = 0; i < 3; i++) appendHyperCycle();
+    renderImageWorks();
+    changeQuote();
+    updateYear();
+    measureHeader();
+    growHyper();
+    setInterval(() => { if (!document.hidden) changeQuote(); }, QUOTE_INTERVAL);
+    setInterval(updateYear, 60000);
   </script>
 </body>
 </html>
