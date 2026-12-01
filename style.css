@@ -476,3 +476,9 @@ body[data-view="linear"] .site-header button:focus-visible {
 .gallery-detail .gallery-hyper-link:focus-visible {
   outline-color: #ffffff;
 }
+
+/* hyper의 헤더도 줄무늬와 같은 색으로 */
+body[data-view="hyper"] .site-header {
+  background-color: var(--hyper-stripe-color, #ffdf00);
+  color: #000000;
+}

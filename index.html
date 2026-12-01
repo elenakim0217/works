@@ -10,6 +10,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
+<style>
+  #hyper-view::before {
+    background: linear-gradient(
+      to bottom,
+      #ffffff 50%,
+      var(--hyper-stripe-color, #ffdf00) 50%
+    );
+  }
+
+  #hyper-view .work--text::after {
+    background: var(--hyper-stripe-color, #ffdf00);
+  }
+</style>
+
+<script>
+  (() => {
+    const colors = [
+      "#ffdf00", // 기본 노란색
+      "#40c6f3",
+      "#a2d189",
+      "#bb87ff"
+    ];
+
+    const key = "chaechaek-hyper-stripe";
+    let color = colors[0];
+
+    try {
+      const previous = sessionStorage.getItem(key);
+
+      if (colors.includes(previous)) {
+        const choices = colors.filter(c => c !== previous);
+        color = choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      sessionStorage.setItem(key, color);
+    } catch {
+      color = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    document.documentElement.style.setProperty(
+      "--hyper-stripe-color", color
+    );
+  })();
+</script>
 </head>
 <body data-view="hyper" data-about-open="false">
   <a class="skip-link" href="#main">작품으로 바로 가기</a>
